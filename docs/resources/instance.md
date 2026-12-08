@@ -10,9 +10,23 @@ description: |-
 
 Manages an Argo CD instance
 
+## Protecting an instance from deletion or replacement
+
+The examples below enable Terraform's [`prevent_destroy`](https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle#prevent_destroy) lifecycle rule. Terraform rejects plans that would delete or replace the instance, including `terraform destroy`. Deleting an instance removes its control plane and tenant data, including Application definitions; recreating it does not restore that data automatically.
+
+Adding this lifecycle block alone to a healthy existing instance does not modify or recreate it. This is a Terraform configuration setting, not a provider schema default, so existing customer configurations do not gain this protection automatically.
+
+For an intentional deletion or replacement, explicitly set `prevent_destroy = false` or remove the `prevent_destroy` rule, then generate and review a new plan before applying it. Re-enable the protection afterward for any instance you keep managing.
+
+The protection applies only while the resource block remains in your configuration. Removing the entire `resource "akp_instance"` block also removes the protection, so Terraform can plan to destroy the instance.
+
 ## Example Usage (Basic)
 ```terraform
 resource "akp_instance" "argocd" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name = "argocd"
   argocd = {
     "spec" = {
@@ -40,6 +54,10 @@ Please read the [Managing Config Management Plugins Guide](../guides/managing-cm
 
 ```terraform
 resource "akp_instance" "argocd" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name = "argocd"
   argocd = {
     "spec" = {
@@ -125,6 +143,10 @@ variable "managed_secret_token" {
 }
 
 resource "akp_instance" "example" {
+  lifecycle {
+    prevent_destroy = true
+  }
+
   name      = "test"
   workspace = "test-workspace"
   managed_secrets = {
@@ -372,6 +394,10 @@ EOF
           ai_config = {
             # ArgoCD Slack service name for notifications (must match your argocd-notifications-cm config)
             argocd_slack_service = "argo-notifications"
+            # An incident whose runbook names no Slack channel posts to the first channel its
+            # Application subscribes to for these Argo CD Notifications triggers, or its AppProject's.
+            # Exact names only. Set it to [] to turn it off.
+            inherit_argocd_subscription_triggers = ["on-health-degraded"]
             # AI Runbooks - Automated troubleshooting guides that can be triggered by incidents
             # Each runbook should contain step-by-step instructions for resolving common issues
             # The AI can automatically execute or suggest these runbooks when incidents occur
@@ -1168,6 +1194,7 @@ Optional:
 - `argocd_slack_channels` (List of String) List of ArgoCD Slack channels
 - `argocd_slack_service` (String) ArgoCD Slack service configuration
 - `incidents` (Attributes) Incident configuration (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--kube_vision_config--ai_config--incidents))
+- `inherit_argocd_subscription_triggers` (List of String) Argo CD Notifications trigger names (e.g. "on-health-degraded"). An incident whose runbook names no Slack channel posts to the first channel its Application subscribes to for these triggers, or its AppProject's when the Application subscribes none. Names are exact, globs are rejected. Empty disables it. Set it to `[]` to turn it off: removing the attribute leaves the stored value in place.
 - `runbook_repos` (Attributes List) Git repositories from which runbooks are periodically synced (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--kube_vision_config--ai_config--runbook_repos))
 - `runbooks` (Attributes List) List of AI runbooks to use for incident resolution (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--kube_vision_config--ai_config--runbooks))
 
