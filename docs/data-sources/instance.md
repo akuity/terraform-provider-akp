@@ -378,6 +378,7 @@ Read-Only:
 - `argocd_slack_channels` (List of String) List of ArgoCD Slack channels
 - `argocd_slack_service` (String) ArgoCD Slack service configuration
 - `incidents` (Attributes) Incident configuration (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--kube_vision_config--ai_config--incidents))
+- `inherit_argocd_subscription_triggers` (List of String) Argo CD Notifications trigger names (e.g. "on-health-degraded"). An incident whose runbook names no Slack channel posts to the first channel its Application subscribes to for these triggers, or its AppProject's when the Application subscribes none. Names are exact, globs are rejected. Empty disables it. Set it to `[]` to turn it off: removing the attribute leaves the stored value in place.
 - `runbook_repos` (Attributes List) Git repositories from which runbooks are periodically synced (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--kube_vision_config--ai_config--runbook_repos))
 - `runbooks` (Attributes List) List of AI runbooks to use for incident resolution (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--kube_vision_config--ai_config--runbooks))
 

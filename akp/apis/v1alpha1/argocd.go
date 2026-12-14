@@ -133,11 +133,12 @@ type RunbookRepo struct {
 }
 
 type AIConfig struct {
-	Runbooks            []*Runbook       `json:"runbooks,omitempty"`
-	Incidents           *IncidentsConfig `json:"incidents,omitempty"`
-	ArgocdSlackService  *string          `json:"argocdSlackService,omitempty"`
-	ArgocdSlackChannels []string         `json:"argocdSlackChannels,omitempty"`
-	RunbookRepos        []*RunbookRepo   `json:"runbookRepos,omitempty"`
+	Runbooks                          []*Runbook       `json:"runbooks,omitempty"`
+	Incidents                         *IncidentsConfig `json:"incidents,omitempty"`
+	ArgocdSlackService                *string          `json:"argocdSlackService,omitempty"`
+	ArgocdSlackChannels               []string         `json:"argocdSlackChannels,omitempty"`
+	RunbookRepos                      []*RunbookRepo   `json:"runbookRepos,omitempty"`
+	InheritArgocdSubscriptionTriggers []string         `json:"inheritArgocdSubscriptionTriggers,omitempty"`
 }
 
 type AdditionalAttributeRule struct {

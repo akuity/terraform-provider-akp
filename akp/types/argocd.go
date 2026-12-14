@@ -128,11 +128,12 @@ type RunbookRepo struct {
 }
 
 type AIConfig struct {
-	Runbooks            []*Runbook       `tfsdk:"runbooks"`
-	Incidents           *IncidentsConfig `tfsdk:"incidents"`
-	ArgocdSlackService  types.String     `tfsdk:"argocd_slack_service"`
-	ArgocdSlackChannels []types.String   `tfsdk:"argocd_slack_channels"`
-	RunbookRepos        []*RunbookRepo   `tfsdk:"runbook_repos"`
+	Runbooks                          []*Runbook       `tfsdk:"runbooks"`
+	Incidents                         *IncidentsConfig `tfsdk:"incidents"`
+	ArgocdSlackService                types.String     `tfsdk:"argocd_slack_service"`
+	ArgocdSlackChannels               []types.String   `tfsdk:"argocd_slack_channels"`
+	RunbookRepos                      []*RunbookRepo   `tfsdk:"runbook_repos"`
+	InheritArgocdSubscriptionTriggers []types.String   `tfsdk:"inherit_argocd_subscription_triggers"`
 }
 
 type AdditionalAttributeRule struct {

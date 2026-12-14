@@ -127,6 +127,7 @@ var (
 		"argocd.spec.instance_spec.kube_vision_config.ai_config.runbooks.0.applied_to.degraded_for",                // Optional-only
 		"argocd.spec.instance_spec.kube_vision_config.ai_config.runbooks.1.applied_to.degraded_for",                // Optional-only
 		"argocd.spec.instance_spec.kube_vision_config.ai_config.runbook_repos",                                     // Optional-only
+		"argocd.spec.instance_spec.kube_vision_config.ai_config.inherit_argocd_subscription_triggers",              // Optional-only
 		"argocd_resources", // Optional-only
 		// Custom modifiers
 		"argocd_cm",                 // SuppressNonConfigKeys
