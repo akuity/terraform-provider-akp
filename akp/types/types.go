@@ -76,6 +76,8 @@ var (
 		"namespace_scoped":                  HydrateFromAPIWhenPlanNull(),
 		// Write-only secret field
 		"spec.instance_spec.metrics_ingress_password_hash": PreserveFromPlan(),
+		// Write-only: the export never carries the log export headers
+		"spec.instance_spec.log_export.destination.otlp.headers": PreserveFromPlan(),
 		// The platform reports a disabled MCP server by omitting enabled; without this the
 		// portal toggle turning it off never shows up as drift.
 		"spec.instance_spec.mcp_server.enabled": EnabledFromAPIWhenConfigured(),

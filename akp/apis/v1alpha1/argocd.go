@@ -21,6 +21,24 @@ type MCPServerConfig struct {
 	Enabled *bool `json:"enabled"`
 }
 
+type LogExportConfig struct {
+	Enabled     *bool                 `json:"enabled"`
+	Components  []string              `json:"components"`
+	Destination *LogExportDestination `json:"destination,omitempty"`
+}
+
+type LogExportDestination struct {
+	Otlp *LogExportOTLP `json:"otlp,omitempty"`
+}
+
+type LogExportOTLP struct {
+	Endpoint string `json:"endpoint,omitempty"`
+
+	Protocol string `json:"protocol,omitempty"`
+
+	Headers map[string]string `json:"headers,omitempty"`
+}
+
 type ArgoCDSpec struct {
 	Description string `json:"description"`
 	Version     string `json:"version"`
@@ -238,6 +256,7 @@ type InstanceSpec struct {
 	PinnedAgentVersion              *string                 `json:"pinnedAgentVersion,omitempty"`
 	AppsetScmConfig                 *AppsetScmConfig        `json:"appsetScmConfig,omitempty"`
 	AppsetInAnyNamespaceEnabled     *bool                   `json:"appsetInAnyNamespaceEnabled,omitempty"`
+	LogExport                       *LogExportConfig        `json:"logExport,omitempty"`
 }
 
 type AppsetScmConfig struct {

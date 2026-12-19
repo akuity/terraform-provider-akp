@@ -4,20 +4,31 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/hashicorp/terraform-plugin-framework/path"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
+	tftypes "github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/stretchr/testify/require"
 )
 
 func TestValidateCustomRolePolicy(t *testing.T) {
 	cases := map[string]struct {
-		policy   string
-		errCount int
-		errMatch string // substring; only checked when non-empty
+		policy    string
+		errCount  int
+		errMatch  string // substring; only checked when non-empty
+		warnMatch string
 	}{
 		"valid p rule (scope not enforced client-side)": {
 			policy: `p, role:cluster-reader, workspace/instance/clusters, get, ws/inst/cl`,
 		},
-		"valid org wildcard": {
-			policy: `p, role:foo, organization/apikeys, *, *`,
+		"wildcard verb warns": {
+			policy:    `p, role:foo, organization/apikeys, *, *`,
+			warnMatch: `line 1: verb "*" is not a wildcard`,
+		},
+		"one warning lists every wildcard line": {
+			policy: `p, role:foo, organization/apikeys, *, *
+p, role:foo, organization/apikeys, get, *
+p, role:foo, organization/teams, *, *`,
+			warnMatch: `lines 1, 3: verb "*" is not a wildcard`,
 		},
 		"valid with comments and blank lines": {
 			policy: `
@@ -40,10 +51,9 @@ p, role:foo, organization/apikeys, create, *
 			errCount: 1,
 			errMatch: "expects 4 fields",
 		},
-		"unknown object": {
-			policy:   `p, role:foo, applications, get, *`,
-			errCount: 1,
-			errMatch: `unknown object "applications"`,
+		"objects are left to the server": {
+			policy: `p, role:foo, workspace/service-accounts, create, *
+p, role:foo, organization/service-accounts, update, *`,
 		},
 		"unknown verb": {
 			policy:   `p, role:foo, organization/apikeys, read, *`,
@@ -73,13 +83,13 @@ p, role:foo, organization/apikeys, create, *
 		"reports all errors": {
 			policy: `p, role:foo, applications, read, *
 p, role:bar, organization/apikeys, get, *, allow`,
-			errCount: 3, // unknown object + unknown verb on line 1, field-count on line 2
+			errCount: 2, // unknown verb on line 1, field-count on line 2
 		},
 		"empty policy is valid": {
 			policy: "",
 		},
 		"line numbering accounts for blank prefix": {
-			policy:   "\n\np, role:foo, applications, get, *",
+			policy:   "\n\np, role:foo, organization/apikeys, read, *",
 			errCount: 1,
 			errMatch: "line 3:",
 		},
@@ -87,8 +97,13 @@ p, role:bar, organization/apikeys, get, *, allow`,
 
 	for name, tc := range cases {
 		t.Run(name, func(t *testing.T) {
-			errs := validateCustomRolePolicy(tc.policy)
+			errs, warning := validateCustomRolePolicy(tc.policy)
 			require.Len(t, errs, tc.errCount, "errs: %v", errs)
+			if tc.warnMatch == "" {
+				require.Empty(t, warning)
+			} else {
+				require.Contains(t, warning, tc.warnMatch)
+			}
 			if tc.errMatch != "" {
 				var combined strings.Builder
 				for _, e := range errs {
@@ -96,6 +111,36 @@ p, role:bar, organization/apikeys, get, *, allow`,
 				}
 				require.Contains(t, combined.String(), tc.errMatch)
 			}
+		})
+	}
+}
+
+func TestCustomRolePolicyValidatorSeverity(t *testing.T) {
+	cases := map[string]struct {
+		policy   string
+		errors   int
+		warnings int
+	}{
+		"wildcard verbs give one warning": {
+			policy: `p, role:foo, organization/apikeys, *, *
+p, role:foo, organization/teams, *, *`,
+			warnings: 1,
+		},
+		"unknown verb fails": {
+			policy: `p, role:foo, organization/apikeys, read, *`,
+			errors: 1,
+		},
+	}
+
+	for name, tc := range cases {
+		t.Run(name, func(t *testing.T) {
+			resp := &validator.StringResponse{}
+			customRolePolicyValidator{}.ValidateString(t.Context(), validator.StringRequest{
+				Path:        path.Root("policy"),
+				ConfigValue: tftypes.StringValue(tc.policy),
+			}, resp)
+			require.Equal(t, tc.errors, resp.Diagnostics.ErrorsCount(), "diags: %v", resp.Diagnostics)
+			require.Equal(t, tc.warnings, resp.Diagnostics.WarningsCount(), "diags: %v", resp.Diagnostics)
 		})
 	}
 }

@@ -17,6 +17,22 @@ type MCPServerConfig struct {
 	Enabled types.Bool `tfsdk:"enabled"`
 }
 
+type LogExportConfig struct {
+	Enabled     types.Bool            `tfsdk:"enabled"`
+	Components  []types.String        `tfsdk:"components"`
+	Destination *LogExportDestination `tfsdk:"destination"`
+}
+
+type LogExportDestination struct {
+	Otlp *LogExportOTLP `tfsdk:"otlp"`
+}
+
+type LogExportOTLP struct {
+	Endpoint types.String `tfsdk:"endpoint"`
+	Protocol types.String `tfsdk:"protocol"`
+	Headers  types.Map    `tfsdk:"headers"`
+}
+
 type ArgoCDSpec struct {
 	Description  types.String `tfsdk:"description"`
 	Version      types.String `tfsdk:"version"`
@@ -230,6 +246,7 @@ type InstanceSpec struct {
 	PinnedAgentVersion              types.String                   `tfsdk:"pinned_agent_version"`
 	AppsetScmConfig                 *AppsetScmConfig               `tfsdk:"appset_scm_config"`
 	AppsetInAnyNamespaceEnabled     types.Bool                     `tfsdk:"appset_in_any_namespace_enabled"`
+	LogExport                       *LogExportConfig               `tfsdk:"log_export"`
 }
 
 type AppsetScmConfig struct {
