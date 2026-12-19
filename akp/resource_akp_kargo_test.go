@@ -528,7 +528,6 @@ resource "akp_kargo_instance" "test" {
               config = {
                 clientID     = "some-id"
                 clientSecret = "some-secret"
-                adminEmail   = "argocd@foo.com"
                 redirectURI  = "https://some-id.cd.akuity.cloud/api/dex/callback"
               }
             }

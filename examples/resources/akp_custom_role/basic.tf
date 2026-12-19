@@ -5,7 +5,12 @@
 resource "akp_custom_role" "api_key_manager" {
   name        = "api-key-manager"
   description = "Manage org-level API keys"
-  policy      = "p, role:api-key-manager, organization/apikeys, *, *"
+  policy      = <<-EOT
+    p, role:api-key-manager, organization/apikeys, get, *
+    p, role:api-key-manager, organization/apikeys, create, *
+    p, role:api-key-manager, organization/apikeys, update, *
+    p, role:api-key-manager, organization/apikeys, delete, *
+  EOT
 }
 
 resource "akp_workspace" "platform" {

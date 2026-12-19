@@ -911,6 +911,7 @@ Optional:
 - `image_updater_delegate` (Attributes) Select cluster in which you want to Install Image Updater (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--image_updater_delegate))
 - `image_updater_enabled` (Boolean) Enable Image Updater
 - `kube_vision_config` (Attributes) Advanced Akuity Intelligence configuration like CVE scanning and AI runbooks (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--kube_vision_config))
+- `log_export` (Attributes) Exports the instance's control plane component logs to a destination you own, such as a log store or SIEM. Only lines written after export is turned on are sent. Enabling it requires the organization's log export feature. (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--log_export))
 - `manifest_generation` (Attributes) Manifest generation configuration for config management tool versions (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--manifest_generation))
 - `mcp_server` (Attributes) MCP server configuration for the instance. Turns MCP agent access on or off: the instance's own `/mcp` endpoint and instance actions performed through the organization's platform MCP endpoint. Enabling it requires the organization's MCP server feature. (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--mcp_server))
 - `metrics_ingress_password_hash` (String, Sensitive) Password hash for metrics ingress authentication
@@ -1323,6 +1324,37 @@ Optional:
 
 - `rescan_interval` (String) CVE rescan interval
 - `scan_enabled` (Boolean) Enable CVE scanning
+
+
+
+<a id="nestedatt--argocd--spec--instance_spec--log_export"></a>
+### Nested Schema for `argocd.spec.instance_spec.log_export`
+
+Optional:
+
+- `components` (List of String) Components to export, by the names the component logs accept. Leave unset to export every component.
+- `destination` (Attributes) Where the logs are sent. Exactly one destination type is set. (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--log_export--destination))
+- `enabled` (Boolean) Export the instance's component logs
+
+<a id="nestedatt--argocd--spec--instance_spec--log_export--destination"></a>
+### Nested Schema for `argocd.spec.instance_spec.log_export.destination`
+
+Optional:
+
+- `otlp` (Attributes) An OpenTelemetry (OTLP) endpoint (see [below for nested schema](#nestedatt--argocd--spec--instance_spec--log_export--destination--otlp))
+
+<a id="nestedatt--argocd--spec--instance_spec--log_export--destination--otlp"></a>
+### Nested Schema for `argocd.spec.instance_spec.log_export.destination.otlp`
+
+Required:
+
+- `endpoint` (String) URL of the collector, such as `https://collector.example.com:4317`. It must use https and a public address.
+- `protocol` (String) OTLP transport: `grpc` or `http`
+
+Optional:
+
+- `headers` (Map of String, Sensitive) Headers sent with every export request, usually credentials. They are write-only: the platform never returns them, so a change made outside Terraform is not detected. Removing a header here does not remove it from the instance; changing `endpoint` requires every header to be set.
+
 
 
 

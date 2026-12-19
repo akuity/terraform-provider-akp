@@ -64,3 +64,15 @@ type WorkspaceMember struct {
 	UserEmail   types.String `tfsdk:"user_email"`
 	TeamName    types.String `tfsdk:"team_name"`
 }
+
+// SCIMToken maps the API's SCIMToken. The API has no update, so Description
+// and ExpireInDays replace the token; Secret is returned only on create.
+type SCIMToken struct {
+	ID           types.String `tfsdk:"id"`
+	Description  types.String `tfsdk:"description"`
+	ExpireInDays types.Int64  `tfsdk:"expire_in_days"`
+	Secret       types.String `tfsdk:"secret"`
+	Endpoint     types.String `tfsdk:"endpoint"`
+	CreateTime   types.String `tfsdk:"create_time"`
+	ExpireTime   types.String `tfsdk:"expire_time"`
+}
