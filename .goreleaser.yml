@@ -48,6 +48,8 @@ signs:
       - "--detach-sign"
       - "${artifact}"
 release:
+  # Without this, goreleaser turns a published pre-release into a normal release.
+  prerelease: auto
   extra_files:
     - glob: 'terraform-registry-manifest.json'
       name_template: '{{ .ProjectName }}_{{ .Version }}_manifest.json'

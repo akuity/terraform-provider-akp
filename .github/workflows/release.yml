@@ -38,6 +38,8 @@ jobs:
           version: v2.20.6
           args: release --clean
         env:
+          # goreleaser picks a tag itself when a commit has more than one, e.g. an RC and the final version.
+          GORELEASER_CURRENT_TAG: ${{ github.event.release.tag_name }}
           # GitHub sets the GITHUB_TOKEN secret automatically.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
