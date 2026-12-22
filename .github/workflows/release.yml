@@ -1,12 +1,12 @@
 # Terraform Provider release workflow.
 name: Release
 
-# This GitHub action creates a release when a tag that matches the pattern
-# "v*" (e.g. v0.1.0) is created.
+# Publish a release with a new "v*" tag (e.g. v0.1.0) on the releases page. This
+# workflow then builds the provider and uploads the files to that release.
 on:
-  push:
-    tags:
-      - 'v*'
+  release:
+    types:
+      - published
 
 # Releases need permissions to read and write the repository contents.
 # GitHub considers creating releases and uploading assets as writing contents.
