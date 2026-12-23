@@ -268,6 +268,12 @@ func buildStruct(
 			if field.Type.Kind() == reflect.Ptr && isEmptyAPIMap(mapValue) {
 				continue
 			}
+			// Computed strings: UseStateForUnknown plans null when the prior state is null, and
+			// the API reports an unset string as "" (preserve null)
+			if s, ok := mapValue.(string); ok && s == "" {
+				preserveNullField(ctx, fieldVal, field.Type, fullPath)
+				continue
+			}
 		}
 
 		// --- Rule 2: API has no value for this field ---

@@ -13,6 +13,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 
 	boolplanmodifier2 "github.com/akuity/terraform-provider-akp/akp/modifiers/bool"
+	mapplanmodifier2 "github.com/akuity/terraform-provider-akp/akp/modifiers/map"
 	objectplanmodifier2 "github.com/akuity/terraform-provider-akp/akp/modifiers/object"
 	stringplanmodifier2 "github.com/akuity/terraform-provider-akp/akp/modifiers/string"
 )
@@ -52,7 +53,7 @@ func getAKPKargoInstanceAttributes() map[string]schema.Attribute {
 			Optional:            true,
 			Computed:            true,
 			PlanModifiers: []planmodifier.Map{
-				mapplanmodifier.UseStateForUnknown(),
+				mapplanmodifier2.SuppressNonConfigKeys(),
 			},
 		},
 		"kargo_secret": schema.MapAttribute{

@@ -57,8 +57,10 @@ func kargoInstanceUpdate(ctx context.Context, cli *AkpCli, diags *diag.Diagnosti
 }
 
 func kargoInstanceCreateOrUpdate(ctx context.Context, cli *AkpCli, diags *diag.Diagnostics, plan *types.KargoInstance) (*types.KargoInstance, error) {
+	plannedCM := plan.KargoConfigMap
 	stateCanBeCommitted, err := kargoInstanceUpsert(ctx, cli, diags, plan)
 	if stateCanBeCommitted {
+		plan.KargoConfigMap = types.FilterMapToPlannedKeys(ctx, diags, plan.KargoConfigMap, plannedCM)
 		return plan, err
 	}
 	return nil, err
