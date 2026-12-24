@@ -269,6 +269,51 @@ func TestToConfigMapTFModel_PreservesEquivalentDeepLinks(t *testing.T) {
 	}
 }
 
+func TestToConfigMapTFModel_PreservesEquivalentScopes(t *testing.T) {
+	testCases := map[string]struct {
+		planned  string
+		api      string
+		expected string
+	}{
+		"yaml flow style planned, block style returned": {
+			planned:  "[email, groups]",
+			api:      "- email\n- groups\n",
+			expected: "[email, groups]",
+		},
+		"json planned, block style returned": {
+			planned:  `["email", "groups"]`,
+			api:      "- email\n- groups\n",
+			expected: `["email", "groups"]`,
+		},
+		"different scopes use api value": {
+			planned:  "[email, groups]",
+			api:      "- groups\n",
+			expected: "- groups\n",
+		},
+		"empty list is not the same as unset": {
+			planned:  "[]",
+			api:      "",
+			expected: "",
+		},
+	}
+
+	for name, tc := range testCases {
+		t.Run(name, func(t *testing.T) {
+			apiData, err := structpb.NewStruct(map[string]any{"scopes": tc.api})
+			require.NoError(t, err)
+			oldCM := stringMapValue(map[string]string{"scopes": tc.planned})
+
+			var diags diag.Diagnostics
+			result := ToConfigMapTFModel(context.Background(), &diags, apiData, oldCM)
+			require.False(t, diags.HasError(), "unexpected diagnostics: %s", diags.Errors())
+
+			got, ok := result.Elements()["scopes"].(tftypes.String)
+			require.True(t, ok)
+			assert.Equal(t, tc.expected, got.ValueString())
+		})
+	}
+}
+
 func TestToConfigMapTFModel_KeepsIndividualKeysWhenCombinedDiverges(t *testing.T) {
 	// When the API combined YAML diverges from the planned (yamlIsSubset fails), the API
 	// value wins and the individual `resource.customizations.<field>.<group_kind>` keys

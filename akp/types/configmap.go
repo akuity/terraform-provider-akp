@@ -116,6 +116,9 @@ func equivalentConfigMapString(key, oldValue, newValue string) bool {
 	if isDeepLinksKey(key) {
 		return equivalentDeepLinks(oldValue, newValue)
 	}
+	if key == "scopes" && equivalentScopes(oldValue, newValue) {
+		return true
+	}
 	if json.Valid([]byte(oldValue)) && json.Valid([]byte(newValue)) {
 		sortedOld, err := sortJSONString(oldValue)
 		if err != nil {
@@ -164,6 +167,19 @@ func equivalentDeepLinks(oldValue, newValue string) bool {
 		return false
 	}
 	return reflect.DeepEqual(oldLinks, newLinks)
+}
+
+// equivalentScopes compares the `scopes` list of argocd-rbac-cm, which the API
+// returns as block-style YAML whatever style it was written in.
+func equivalentScopes(oldValue, newValue string) bool {
+	var oldScopes, newScopes []string
+	if err := yaml.Unmarshal([]byte(oldValue), &oldScopes); err != nil {
+		return false
+	}
+	if err := yaml.Unmarshal([]byte(newValue), &newScopes); err != nil {
+		return false
+	}
+	return reflect.DeepEqual(oldScopes, newScopes)
 }
 
 func isAccountCapabilitiesKey(key string) bool {
