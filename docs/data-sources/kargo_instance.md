@@ -78,6 +78,7 @@ Read-Only:
 - `global_credentials_ns` (List of String) List of global credentials namespaces. Applies to Kargo v1.11 and below. Ignored in v1.12 and later.
 - `global_service_account_ns` (List of String) List of global service account namespaces
 - `ip_allow_list` (Attributes List) List of allowed IPs (see [below for nested schema](#nestedatt--kargo--spec--kargo_instance_spec--ip_allow_list))
+- `log_export` (Attributes) Exports the instance's control plane component logs to a destination you own, such as a log store or SIEM. Only lines written after export is turned on are sent. Enabling it requires the organization's log export feature. (see [below for nested schema](#nestedatt--kargo--spec--kargo_instance_spec--log_export))
 - `mcp_server` (Attributes) MCP server configuration for the instance. Turns MCP agent access on or off: the instance's own `/mcp` endpoint and instance actions performed through the organization's platform MCP endpoint. Enabling it requires the organization's MCP server feature. (see [below for nested schema](#nestedatt--kargo--spec--kargo_instance_spec--mcp_server))
 - `pinned_agent_version` (String) Agent version every agent of the instance is pinned to. Setting it moves all agents to that version and rejects per-agent version changes until unpinned; Akuity-managed agents always run the latest version and are not affected. Empty means unpinned: each agent follows its own target version.
 - `promo_controller_enabled` (Boolean) Whether Kargo Promotion Controller is enabled for this instance
@@ -150,7 +151,7 @@ Read-Only:
 
 Read-Only:
 
-- `idp_groups_mapping` (Boolean) When enabled, group claims from the user's Kargo IDP token are mapped to Argo CD to authorize edit operations
+- `idp_groups_mapping` (Boolean) Use each Kargo user's identity provider groups to check their Argo CD permissions. This covers write operations in the embedded Argo CD UI and on Kubernetes resources in Insights. In AI Agents, the same permissions apply when users approve Argo CD or Kubernetes changes. Group mapping is off by default, and these operations are refused while it is off. Kargo and Argo CD must share the same identity provider.
 
 
 <a id="nestedatt--kargo--spec--kargo_instance_spec--gc_config"></a>
@@ -171,6 +172,33 @@ Read-Only:
 
 - `description` (String) Description
 - `ip` (String) IP Address
+
+
+<a id="nestedatt--kargo--spec--kargo_instance_spec--log_export"></a>
+### Nested Schema for `kargo.spec.kargo_instance_spec.log_export`
+
+Read-Only:
+
+- `components` (List of String) Components to export, by the names the component logs accept. Leave unset to export every component.
+- `destination` (Attributes) Where the logs are sent. Exactly one destination type is set. (see [below for nested schema](#nestedatt--kargo--spec--kargo_instance_spec--log_export--destination))
+- `enabled` (Boolean) Export the instance's component logs
+
+<a id="nestedatt--kargo--spec--kargo_instance_spec--log_export--destination"></a>
+### Nested Schema for `kargo.spec.kargo_instance_spec.log_export.destination`
+
+Read-Only:
+
+- `otlp` (Attributes) An OpenTelemetry (OTLP) endpoint (see [below for nested schema](#nestedatt--kargo--spec--kargo_instance_spec--log_export--destination--otlp))
+
+<a id="nestedatt--kargo--spec--kargo_instance_spec--log_export--destination--otlp"></a>
+### Nested Schema for `kargo.spec.kargo_instance_spec.log_export.destination.otlp`
+
+Read-Only:
+
+- `endpoint` (String) URL of the collector, such as `https://collector.example.com:4317`. It must use https and a public address.
+- `protocol` (String) OTLP transport: `grpc` or `http`
+
+
 
 
 <a id="nestedatt--kargo--spec--kargo_instance_spec--mcp_server"></a>

@@ -33,6 +33,7 @@ func (k *AkpKargoDataSource) Schema(ctx context.Context, req datasource.SchemaRe
 	delete(attrs, "kargo_secret")
 	oidcConfig := attrs["kargo"].(schema.SingleNestedAttribute).Attributes["spec"].(schema.SingleNestedAttribute).Attributes["oidc_config"].(schema.SingleNestedAttribute)
 	delete(oidcConfig.Attributes, "dex_config_secret")
+	deleteLogExportHeaders(attrs["kargo"].(schema.SingleNestedAttribute).Attributes["spec"].(schema.SingleNestedAttribute).Attributes["kargo_instance_spec"].(schema.SingleNestedAttribute).Attributes)
 	attrs["resource_filter"] = resourceFilterAttribute("Kargo", "kargo_resources",
 		"`kargo.akuity.io/v1alpha1/Stage/my-project/dev`, `kargo.akuity.io/v1alpha1/Project//my-project` or `v1/ConfigMap/my-project/my-config`",
 		"every Kargo object (Projects are still listed to find their namespaces)")

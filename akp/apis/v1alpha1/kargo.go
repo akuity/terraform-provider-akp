@@ -85,6 +85,7 @@ type KargoInstanceSpec struct {
 	Connectivity                 Connectivity             `json:"connectivity,omitempty"`
 	McpServer                    *MCPServerConfig         `json:"mcpServer,omitempty"`
 	PinnedAgentVersion           *string                  `json:"pinnedAgentVersion,omitempty"`
+	LogExport                    *LogExportConfig         `json:"logExport,omitempty"`
 }
 
 type KargoArgoCDUIConfig struct {

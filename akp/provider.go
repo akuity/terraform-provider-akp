@@ -230,6 +230,7 @@ func (p *AkpProvider) Resources(ctx context.Context) []func() resource.Resource 
 		NewAkpWorkspaceResource,
 		NewAkpWorkspaceMemberResource,
 		NewAkpTeamResource,
+		NewAkpSCIMTokenResource,
 	}
 }
 

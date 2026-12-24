@@ -43,6 +43,7 @@ func (r *AkpInstanceDataSource) Schema(ctx context.Context, req datasource.Schem
 	}
 	instanceSpec := attrs["argocd"].(schema.SingleNestedAttribute).Attributes["spec"].(schema.SingleNestedAttribute).Attributes["instance_spec"].(schema.SingleNestedAttribute)
 	delete(instanceSpec.Attributes, "metrics_ingress_password_hash")
+	deleteLogExportHeaders(instanceSpec.Attributes)
 	// Managed secrets are shaped differently here: the resource's data is write-only
 	// and never returned, while the API does report the key names.
 	attrs["managed_secrets"] = schema.MapNestedAttribute{
@@ -136,4 +137,15 @@ func readInstanceManagedSecrets(ctx context.Context, diagnostics *diag.Diagnosti
 		return nil, fmt.Errorf("unable to list managed secrets: %w", err)
 	}
 	return types.ToManagedSecretsDataSourceModel(ctx, diagnostics, resp.GetManagedSecrets()), nil
+}
+
+// deleteLogExportHeaders removes the write-only log export headers from an
+// instance spec's data source attributes. They are never returned, and even a
+// null sensitive attribute would make outputs of the whole data source
+// require sensitive = true.
+func deleteLogExportHeaders(instanceSpec map[string]schema.Attribute) {
+	logExport := instanceSpec["log_export"].(schema.SingleNestedAttribute)
+	destination := logExport.Attributes["destination"].(schema.SingleNestedAttribute)
+	otlp := destination.Attributes["otlp"].(schema.SingleNestedAttribute)
+	delete(otlp.Attributes, "headers")
 }

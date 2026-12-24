@@ -30,6 +30,8 @@ var instanceDataSourceExcludedTags = map[string]struct{}{
 	"repo_template_credential_secrets": {},
 	"managed_secrets":                  {},
 	"metrics_ingress_password_hash":    {},
+	// The write-only log export headers.
+	"headers": {},
 }
 
 // dataSourceInputTags are data source inputs with no resource counterpart. Read copies them
@@ -41,6 +43,8 @@ var dataSourceInputTags = map[string]struct{}{
 var kargoDataSourceExcludedTags = map[string]struct{}{
 	"kargo_secret":      {},
 	"dex_config_secret": {},
+	// The write-only log export headers.
+	"headers": {},
 }
 
 // If this test fails, a new non-secret field was added to the resource model

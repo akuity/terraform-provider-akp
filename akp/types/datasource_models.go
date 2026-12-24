@@ -48,6 +48,7 @@ type InstanceSpecDataSource struct {
 	SyncHistoryExtensionEnabled     types.Bool                     `tfsdk:"sync_history_extension_enabled"`
 	CrossplaneExtension             *CrossplaneExtension           `tfsdk:"crossplane_extension"`
 	McpServer                       *MCPServerConfig               `tfsdk:"mcp_server"`
+	LogExport                       *LogExportConfigDataSource     `tfsdk:"log_export"`
 	ImageUpdaterDelegate            *ImageUpdaterDelegate          `tfsdk:"image_updater_delegate"`
 	AppSetDelegate                  *AppSetDelegate                `tfsdk:"app_set_delegate"`
 	AppsetPolicy                    types.Object                   `tfsdk:"appset_policy"`
@@ -111,6 +112,7 @@ func NewInstanceDataSourceModel(instance *Instance, managedSecrets map[string]*M
 					SyncHistoryExtensionEnabled:     instance.ArgoCD.Spec.InstanceSpec.SyncHistoryExtensionEnabled,
 					CrossplaneExtension:             instance.ArgoCD.Spec.InstanceSpec.CrossplaneExtension,
 					McpServer:                       instance.ArgoCD.Spec.InstanceSpec.McpServer,
+					LogExport:                       newLogExportDataSource(instance.ArgoCD.Spec.InstanceSpec.LogExport),
 					ImageUpdaterDelegate:            instance.ArgoCD.Spec.InstanceSpec.ImageUpdaterDelegate,
 					AppSetDelegate:                  instance.ArgoCD.Spec.InstanceSpec.AppSetDelegate,
 					AppsetPolicy:                    instance.ArgoCD.Spec.InstanceSpec.AppsetPolicy,
@@ -157,13 +159,13 @@ type KargoDataSource struct {
 }
 
 type KargoSpecDataSource struct {
-	Description       types.String               `tfsdk:"description"`
-	Version           types.String               `tfsdk:"version"`
-	Shard             types.String               `tfsdk:"shard"`
-	KargoInstanceSpec KargoInstanceSpec          `tfsdk:"kargo_instance_spec"`
-	Fqdn              types.String               `tfsdk:"fqdn"`
-	Subdomain         types.String               `tfsdk:"subdomain"`
-	OidcConfig        *KargoOidcConfigDataSource `tfsdk:"oidc_config"`
+	Description       types.String                `tfsdk:"description"`
+	Version           types.String                `tfsdk:"version"`
+	Shard             types.String                `tfsdk:"shard"`
+	KargoInstanceSpec KargoInstanceSpecDataSource `tfsdk:"kargo_instance_spec"`
+	Fqdn              types.String                `tfsdk:"fqdn"`
+	Subdomain         types.String                `tfsdk:"subdomain"`
+	OidcConfig        *KargoOidcConfigDataSource  `tfsdk:"oidc_config"`
 }
 
 type KargoOidcConfigDataSource struct {
@@ -196,7 +198,7 @@ func NewKargoInstanceDataSourceModel(instance *KargoInstance) KargoInstanceDataS
 				Description:       instance.Kargo.Spec.Description,
 				Version:           instance.Kargo.Spec.Version,
 				Shard:             instance.Kargo.Spec.Shard,
-				KargoInstanceSpec: instance.Kargo.Spec.KargoInstanceSpec,
+				KargoInstanceSpec: newKargoInstanceSpecDataSource(instance.Kargo.Spec.KargoInstanceSpec),
 				Fqdn:              instance.Kargo.Spec.Fqdn,
 				Subdomain:         instance.Kargo.Spec.Subdomain,
 			},
@@ -225,4 +227,77 @@ func normalizeStringMap(value types.Map) types.Map {
 		return types.MapNull(types.StringType)
 	}
 	return value
+}
+
+// The log export models below are the resource's without the write-only
+// headers, which the data sources never return.
+type LogExportConfigDataSource struct {
+	Enabled     types.Bool                      `tfsdk:"enabled"`
+	Components  []types.String                  `tfsdk:"components"`
+	Destination *LogExportDestinationDataSource `tfsdk:"destination"`
+}
+
+type LogExportDestinationDataSource struct {
+	Otlp *LogExportOTLPDataSource `tfsdk:"otlp"`
+}
+
+type LogExportOTLPDataSource struct {
+	Endpoint types.String `tfsdk:"endpoint"`
+	Protocol types.String `tfsdk:"protocol"`
+}
+
+func newLogExportDataSource(in *LogExportConfig) *LogExportConfigDataSource {
+	if in == nil {
+		return nil
+	}
+	out := &LogExportConfigDataSource{Enabled: in.Enabled, Components: in.Components}
+	if in.Destination != nil {
+		out.Destination = &LogExportDestinationDataSource{}
+		if otlp := in.Destination.Otlp; otlp != nil {
+			out.Destination.Otlp = &LogExportOTLPDataSource{Endpoint: otlp.Endpoint, Protocol: otlp.Protocol}
+		}
+	}
+	return out
+}
+
+// KargoInstanceSpecDataSource is KargoInstanceSpec with the data source's log
+// export model.
+type KargoInstanceSpecDataSource struct {
+	BackendIpAllowListEnabled    types.Bool                 `tfsdk:"backend_ip_allow_list_enabled"`
+	IpAllowList                  []*KargoIPAllowListEntry   `tfsdk:"ip_allow_list"`
+	AgentCustomizationDefaults   *KargoAgentCustomization   `tfsdk:"agent_customization_defaults"`
+	GlobalCredentialsNs          []types.String             `tfsdk:"global_credentials_ns"`
+	GlobalServiceAccountNs       []types.String             `tfsdk:"global_service_account_ns"`
+	AkuityIntelligence           *AkuityIntelligence        `tfsdk:"akuity_intelligence"`
+	GcConfig                     *GarbageCollectorConfig    `tfsdk:"gc_config"`
+	PromoControllerEnabled       types.Bool                 `tfsdk:"promo_controller_enabled"`
+	Secrets                      *SecretsManagementConfig   `tfsdk:"secrets"`
+	ArgocdUi                     *KargoArgoCDUIConfig       `tfsdk:"argocd_ui"`
+	TerminationProtectionEnabled types.Bool                 `tfsdk:"termination_protection_enabled"`
+	TerminationProtectionNotes   types.String               `tfsdk:"termination_protection_notes"`
+	Connectivity                 types.String               `tfsdk:"connectivity"`
+	McpServer                    *MCPServerConfig           `tfsdk:"mcp_server"`
+	PinnedAgentVersion           types.String               `tfsdk:"pinned_agent_version"`
+	LogExport                    *LogExportConfigDataSource `tfsdk:"log_export"`
+}
+
+func newKargoInstanceSpecDataSource(in KargoInstanceSpec) KargoInstanceSpecDataSource {
+	return KargoInstanceSpecDataSource{
+		BackendIpAllowListEnabled:    in.BackendIpAllowListEnabled,
+		IpAllowList:                  in.IpAllowList,
+		AgentCustomizationDefaults:   in.AgentCustomizationDefaults,
+		GlobalCredentialsNs:          in.GlobalCredentialsNs,
+		GlobalServiceAccountNs:       in.GlobalServiceAccountNs,
+		AkuityIntelligence:           in.AkuityIntelligence,
+		GcConfig:                     in.GcConfig,
+		PromoControllerEnabled:       in.PromoControllerEnabled,
+		Secrets:                      in.Secrets,
+		ArgocdUi:                     in.ArgocdUi,
+		TerminationProtectionEnabled: in.TerminationProtectionEnabled,
+		TerminationProtectionNotes:   in.TerminationProtectionNotes,
+		Connectivity:                 in.Connectivity,
+		McpServer:                    in.McpServer,
+		PinnedAgentVersion:           in.PinnedAgentVersion,
+		LogExport:                    newLogExportDataSource(in.LogExport),
+	}
 }

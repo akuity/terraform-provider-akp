@@ -80,6 +80,7 @@ type KargoInstanceSpec struct {
 	Connectivity                 types.String             `tfsdk:"connectivity"`
 	McpServer                    *MCPServerConfig         `tfsdk:"mcp_server"`
 	PinnedAgentVersion           types.String             `tfsdk:"pinned_agent_version"`
+	LogExport                    *LogExportConfig         `tfsdk:"log_export"`
 }
 
 type KargoArgoCDUIConfig struct {
