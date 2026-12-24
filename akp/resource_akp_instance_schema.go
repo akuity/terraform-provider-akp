@@ -463,6 +463,15 @@ func getInstanceSpecAttributes() map[string]schema.Attribute {
 				objectplanmodifier2.UseStateForNullUnknown(),
 			},
 		},
+		"log_export": schema.SingleNestedAttribute{
+			MarkdownDescription: "Exports the instance's control plane component logs to a destination you own, such as a log store or SIEM. Only lines written after export is turned on are sent. Enabling it requires the organization's log export feature.",
+			Optional:            true,
+			Computed:            true,
+			Attributes:          getLogExportAttributes(),
+			PlanModifiers: []planmodifier.Object{
+				objectplanmodifier2.UseStateForNullUnknown(),
+			},
+		},
 		"crossplane_extension": schema.SingleNestedAttribute{
 			MarkdownDescription: "Custom Resource Definition group name that identifies the Crossplane resource in kubernetes. We will include built-in crossplane resources. Note that you can use glob pattern to match the group. ie. *.crossplane.io",
 			Optional:            true,
@@ -1541,6 +1550,57 @@ func getLabelSelectorRequirementAttributes() map[string]schema.Attribute {
 			MarkdownDescription: "Array of string values. Must be non-empty for `In`/`NotIn` and must be empty for `Exists`/`DoesNotExist`.",
 			Optional:            true,
 			ElementType:         types.StringType,
+		},
+	}
+}
+
+func getLogExportAttributes() map[string]schema.Attribute {
+	return map[string]schema.Attribute{
+		"enabled": schema.BoolAttribute{
+			MarkdownDescription: "Export the instance's component logs",
+			Optional:            true,
+			Computed:            true,
+			PlanModifiers: []planmodifier.Bool{
+				boolplanmodifier.UseStateForUnknown(),
+			},
+		},
+		"components": schema.ListAttribute{
+			MarkdownDescription: "Components to export, by the names the component logs accept. Leave unset to export every component.",
+			ElementType:         types.StringType,
+			Optional:            true,
+		},
+		"destination": schema.SingleNestedAttribute{
+			MarkdownDescription: "Where the logs are sent. Exactly one destination type is set.",
+			Optional:            true,
+			Attributes: map[string]schema.Attribute{
+				"otlp": schema.SingleNestedAttribute{
+					MarkdownDescription: "An OpenTelemetry (OTLP) endpoint",
+					Optional:            true,
+					Attributes:          getLogExportOTLPAttributes(),
+				},
+			},
+		},
+	}
+}
+
+func getLogExportOTLPAttributes() map[string]schema.Attribute {
+	return map[string]schema.Attribute{
+		"endpoint": schema.StringAttribute{
+			MarkdownDescription: "URL of the collector, such as `https://collector.example.com:4317`. It must use https and a public address.",
+			Required:            true,
+		},
+		"protocol": schema.StringAttribute{
+			MarkdownDescription: "OTLP transport: `grpc` or `http`",
+			Required:            true,
+			Validators: []validator.String{
+				stringvalidator.OneOf("grpc", "http"),
+			},
+		},
+		"headers": schema.MapAttribute{
+			MarkdownDescription: "Headers sent with every export request, usually credentials. They are write-only: the platform never returns them, so a change made outside Terraform is not detected. Removing a header here does not remove it from the instance; changing `endpoint` requires every header to be set.",
+			ElementType:         types.StringType,
+			Optional:            true,
+			Sensitive:           true,
 		},
 	}
 }

@@ -39,6 +39,8 @@ var (
 		// The platform reports a disabled MCP server by omitting enabled; without this the
 		// portal toggle turning it off never shows up as drift.
 		"spec.kargo_instance_spec.mcp_server.enabled": EnabledFromAPIWhenConfigured(),
+		// Write-only: the export never carries the log export headers
+		"spec.kargo_instance_spec.log_export.destination.otlp.headers": PreserveFromPlan(),
 		// TF-only fields for KargoAgent
 		"remove_agent_resources_on_destroy": TFOnlyField(types.BoolValue(true)),
 		"reapply_manifests_on_update":       TFOnlyField(types.BoolValue(false)),

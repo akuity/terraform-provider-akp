@@ -97,6 +97,7 @@ func TestAccAll(t *testing.T) {
 		t.Run("ApiKey_Expiring", func(t *testing.T) { runApiKeyResourceExpiring(t) })
 		t.Run("ApiKey_MissingRoles", func(t *testing.T) { runApiKeyResourceMissingRoles(t) })
 		t.Run("ApiKey_Workspace", func(t *testing.T) { runApiKeyResourceWorkspace(t) })
+		t.Run("SCIMToken_Basic", func(t *testing.T) { runSCIMTokenResource(t) })
 		t.Run("OIDCIssuer_Basic", func(t *testing.T) { runOIDCIssuerResource(t) })
 		t.Run("ServiceAccount_Basic", func(t *testing.T) { runServiceAccountResource(t) })
 		t.Run("ServiceAccount_Workspace", func(t *testing.T) { runServiceAccountResourceWorkspace(t) })

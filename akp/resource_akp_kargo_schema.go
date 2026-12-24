@@ -209,6 +209,15 @@ func getKargoSpecInstanceAttributes() map[string]schema.Attribute {
 				objectplanmodifier2.UseStateForNullUnknown(),
 			},
 		},
+		"log_export": schema.SingleNestedAttribute{
+			MarkdownDescription: "Exports the instance's control plane component logs to a destination you own, such as a log store or SIEM. Only lines written after export is turned on are sent. Enabling it requires the organization's log export feature.",
+			Optional:            true,
+			Computed:            true,
+			Attributes:          getLogExportAttributes(),
+			PlanModifiers: []planmodifier.Object{
+				objectplanmodifier2.UseStateForNullUnknown(),
+			},
+		},
 		"gc_config": schema.SingleNestedAttribute{
 			MarkdownDescription: "Garbage collector configuration",
 			Optional:            true,
@@ -281,7 +290,7 @@ func getKargoSpecInstanceAttributes() map[string]schema.Attribute {
 func getKargoArgoCDUIConfigAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
 		"idp_groups_mapping": schema.BoolAttribute{
-			MarkdownDescription: "When enabled, group claims from the user's Kargo IDP token are mapped to Argo CD to authorize edit operations",
+			MarkdownDescription: "Use each Kargo user's identity provider groups to check their Argo CD permissions. This covers write operations in the embedded Argo CD UI and on Kubernetes resources in Insights. In AI Agents, the same permissions apply when users approve Argo CD or Kubernetes changes. Group mapping is off by default, and these operations are refused while it is off. Kargo and Argo CD must share the same identity provider.",
 			Optional:            true,
 		},
 	}
